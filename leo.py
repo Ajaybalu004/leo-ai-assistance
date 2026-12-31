@@ -1,7 +1,12 @@
+from http import client
+
 import pyttsx3
 import webbrowser
 from datetime import datetime
 import speech_recognition as sr
+from google import genai
+
+client =genai.Client()
 
 engine = pyttsx3.init()
 
@@ -28,7 +33,16 @@ def listen():
         print("Error:", e)
         # speak("I can't reach the internet.")
         return ""
-
+def think(question):                # function that answers
+    try:                            # attempt it
+        reply = client.interactions.create(
+            model="gemini-3.8-flash",   # which AI model
+            input="Answer in two short sentences: " + question
+        )
+        return reply.output_text    # the answer as text
+    except Exception as e:          # if anything fails
+        print("Error:", e)          # show the reason
+        return "My brain is not responding."
 
 while True:
     command = listen()
@@ -52,5 +66,5 @@ while True:
         speak("Goodbye.")
         break
     else:
-        speak("I don't know that yet.")
+        speak(think(command))
 
