@@ -14,6 +14,7 @@ def speak(text):
     engine.say(text)
     engine.runAndWait()
 
+
 speak("Nice to meet you, Ajay.")
 
 def listen():
