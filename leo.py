@@ -17,43 +17,36 @@ def speak(text):
 
 speak("Nice to meet you, Ajay.")
 
-def listen():
-    recognizer = sr.Recognizer()
-    with sr.Microphone() as source:
-        recognizer.pause_threshold = 0.8  # wait before stopping
-        recognizer.adjust_for_ambient_noise(source, duration=0.5)
-        print("Listening...")  # speak only after this
-        audio = recognizer.listen(source)
-        print("Recorded. Level:", round(recognizer.energy_threshold))
-    try:
-        text = recognizer.recognize_google(audio, language="en-IN")
-        print("You:",text)
-        return text.lower()
-    except sr.UnknownValueError:
-        print("Heard sound, but no clear words.")  # tells you what happened
-        return ""  # listen again
-    except sr.RequestError as e:
-        print("Error:", e)
-        # speak("I can't reach the internet.")
-        return ""
+recognizer = sr.Recognizer()
+recognizer.pause_threshold = 0.8
 
-last_id = None
+microphone = sr.Microphone()
+
+with microphone as source:
+    print("Calibrating microphone...")
+    recognizer.adjust_for_ambient_noise(source, duration=1)
+
 
 def listen():
-    recognizer = sr.Recognizer()
-    recognizer.energy_threshold = 150
-    recognizer.dynamic_energy_threshold = False
-    with sr.Microphone() as source:
+    with microphone as source:
         print("Listening...")
         audio = recognizer.listen(source)
+
     try:
-        text = recognizer.recognize_google(audio, language="en-IN")
+        text = recognizer.recognize_google(
+            audio,
+            language="en-IN"
+        )
+
         print("You:", text)
         return text.lower()
+
     except sr.UnknownValueError:
+        print("Leo couldn't understand your voice.")
         return ""
+
     except sr.RequestError as e:
-        print("Error:", e)
+        print("Speech recognition error:", e)
         return ""
 
 sites = {
@@ -65,9 +58,11 @@ sites = {
 
 while True:
     command = listen()
-    # command = input("Type a command: ").lower()
 
-    wake_words = ["leo", "helio"]
+    if command == "":
+        continue
+
+    wake_words = ["leo","leon", "helio"]
     words = command.split()
 
     if not any(word in words for word in wake_words):
@@ -82,4 +77,17 @@ while True:
 
     if command == "":
         continue
+
+    if command == "exit":
+        speak("Goodbye, Ajay.")
+        break
+
+    elif command.startswith("open "):
+        website = command.replace("open ", "", 1).strip()
+
+        if website in sites:
+            speak(f"Opening {website}.")
+            webbrowser.open(sites[website])
+        else:
+            speak("Sorry, I don't know that website.")
 
